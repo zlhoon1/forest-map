@@ -1,0 +1,239 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>강원대 숲길 지도</title>
+<meta name="description" content="강원대학교 춘천캠퍼스 산길 44개 지점의 경사, 폭, 토양 답압을 위성지도에서 확인하세요.">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<style>
+:root{--ink:#17231b;--sub:#55645a;--paper:#fbfcf8;--line:#dde4da;--deep:#173a27;--mat:#ffb84d;--stair:#ff6a5a}
+*{box-sizing:border-box}
+html,body{height:100%;margin:0;overflow:hidden}
+body{font:16px/1.5 "Pretendard Variable",Pretendard,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;color:var(--ink);word-break:keep-all}
+button{font:inherit;color:inherit;cursor:pointer}
+:focus-visible{outline:3px solid #2f7bff;outline-offset:2px}
+#map{position:absolute;inset:0;background:#22301f}
+.leaflet-container{font:inherit}.leaflet-control-attribution{font-size:11px}
+header{position:absolute;z-index:1000;top:calc(12px + env(safe-area-inset-top));left:12px;background:var(--deep);color:#fff;border-radius:14px;padding:11px 15px 12px;max-width:calc(100% - 84px)}
+h1{font-size:19px;line-height:1.25;margin:0;font-weight:750}header p{margin:2px 0 0;font-size:13.5px;color:#cfe0d3}
+.tools{position:absolute;z-index:1000;top:calc(12px + env(safe-area-inset-top));right:12px;display:grid;gap:8px}
+.tools button{width:48px;height:48px;border:0;border-radius:12px;background:var(--paper);display:grid;place-items:center;box-shadow:0 1px 5px #0005}
+.tools svg{width:23px;height:23px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.legend{position:absolute;z-index:900;left:12px;bottom:calc(26px + env(safe-area-inset-bottom));background:#0f1f16e0;color:#fff;border-radius:12px;padding:10px 13px;font-size:13px;display:grid;gap:4px}
+.legend div{display:flex;align-items:center;gap:9px}.legend i{width:26px;height:5px;border-radius:3px;flex:none}
+.legend .d{width:12px;height:12px;border-radius:2px;transform:rotate(45deg);background:#fff;margin:0 7px}
+.legend .g{height:10px;background:linear-gradient(90deg,#d9efff,#0a47a8)}
+#sheet{position:absolute;z-index:1100;left:0;right:0;bottom:0;background:var(--paper);border-radius:18px 18px 0 0;padding:16px 18px calc(20px + env(safe-area-inset-bottom));max-height:62vh;overflow:auto;transform:translateY(105%);visibility:hidden;transition:transform .22s,visibility .22s;box-shadow:0 -3px 18px #0006}
+#sheet.on{transform:none;visibility:visible}
+#sheet h2{margin:0;font-size:23px;line-height:1.25;padding-right:48px}
+#sheet h3{font-size:16px;margin:20px 0 6px}#sheet p{margin:5px 0}
+.muted{color:var(--sub);font-size:14px}
+#x{position:absolute;top:10px;right:10px;width:44px;height:44px;border:0;background:none;font-size:27px;line-height:1}
+.tags{display:flex;flex-wrap:wrap;gap:6px;margin:9px 0 0}.tags span{font-size:14px;font-weight:600;border-radius:6px;padding:2px 9px;background:#e3ebe0}
+.tags .m{background:#ffe2b0}.tags .s{background:#ffd3cd}.tags .j{background:var(--deep);color:#fff}
+dl{display:grid;grid-template-columns:repeat(3,1fr);margin:15px 0 0;border-block:1px solid var(--line)}
+dl div{padding:10px 0 9px 12px;border-left:1px solid var(--line)}dl div:first-child{border:0;padding-left:0}
+dt{font-size:14px;color:var(--sub)}dd{margin:0;font-size:21px;font-weight:700;font-variant-numeric:tabular-nums}dd small{font-size:14px;font-weight:500}dd.no{font-size:16px;font-weight:500;color:var(--sub);line-height:31px}
+.big{display:flex;gap:24px;flex-wrap:wrap;align-items:baseline}.big b{font-size:28px;font-variant-numeric:tabular-nums}
+.bars{display:flex;gap:4px;align-items:flex-end;height:112px;margin-top:8px;border-bottom:2px solid var(--ink)}
+.bars div{flex:1;border-radius:3px 3px 0 0;position:relative}.bars span{position:absolute;top:-20px;left:0;right:0;text-align:center;font-size:13px;font-variant-numeric:tabular-nums}
+.ends{display:flex;justify-content:space-between;font-size:13px;color:var(--sub);margin-top:3px}
+.go{display:flex;flex-wrap:wrap;gap:8px}.go button,.btn{min-height:44px;padding:6px 14px;border:1.5px solid #9db0a2;border-radius:10px;background:#fff;font-weight:600}
+.warn{background:#fff2cf;border-radius:8px;padding:8px 11px;font-size:14.5px;margin-top:12px!important}
+#qr{width:210px;max-width:100%;display:block;margin:8px 0;background:#fff}
+.pt{display:grid;place-items:center}.pt i{display:block;width:15px;height:15px;border-radius:50%;background:#fff;border:2.5px solid #10231a;box-shadow:0 0 0 1px #fff8}
+.pt.j i{border-radius:3px;transform:rotate(45deg);width:16px;height:16px}.pt.c i{width:20px;height:20px}
+.pt.sel i{box-shadow:0 0 0 4px #fff,0 0 0 8px #2f7bff}
+.pt b{display:none;position:absolute;top:29px;left:50%;transform:translateX(-50%);color:#fff;font-size:12.5px;line-height:1;text-shadow:0 0 3px #000,0 0 3px #000,0 0 2px #000}
+.z .pt b{display:block}#map:not(.z) .pt i{scale:.62}
+.me{background:#2f7bff;border:3px solid #fff;border-radius:50%;box-shadow:0 0 6px #000}
+#msg{position:absolute;z-index:1200;left:50%;top:84px;transform:translateX(-50%);background:#111d;color:#fff;border-radius:10px;padding:9px 14px;font-size:14.5px;width:max-content;max-width:86%}#msg:empty{display:none}
+@media(min-width:800px){#sheet{left:auto;right:76px;top:12px;bottom:auto;width:390px;max-height:calc(100% - 44px);border-radius:16px;padding-bottom:20px;transform:translateX(20px)}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<div id="map" aria-label="탐방로 위성지도"></div>
+<header><h1>강원대 숲길 지도</h1><p>지점이나 길을 눌러 보세요</p></header>
+<div class="tools">
+<button id="bAll" aria-label="전체 길 보기" title="전체 길 보기"><svg viewBox="0 0 24 24"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/></svg></button>
+<button id="bMe" aria-label="내 위치" title="내 위치"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="6"/><path d="M12 2v4M12 18v4M2 12h4M18 12h4"/></svg></button>
+<button id="bInfo" aria-label="안내와 QR코드" title="안내와 QR코드"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.01"/></svg></button>
+</div>
+<div class="legend">
+<div><i style="background:#fff"></i>일반 길</div>
+<div><i style="background:var(--mat)"></i>코코넛매트</div>
+<div><i style="background:repeating-linear-gradient(90deg,var(--mat) 0 6px,#fff 6px 10px)"></i>일부 코코넛매트</div>
+<div><i style="background:repeating-linear-gradient(90deg,var(--stair) 0 4px,#4a0d08 4px 6px)"></i>계단 구간</div>
+<div><i class="d"></i>교차점</div>
+<div><i class="g"></i>답압 (진할수록 단단함)</div>
+</div>
+<div id="msg" role="status"></div>
+<section id="sheet" aria-live="polite"><button id="x" aria-label="닫기">×</button><div id="body"></div></section>
+<script src="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js"></script>
+<script>
+{
+// ===== 설정 =====
+// 브이월드 인증키를 받으면 따옴표 안에 넣으세요. 비워 두면 Esri 위성사진을 씁니다.
+const VWORLD_KEY = '';
+
+// ===== 측정 자료 (엑셀 '측정지점', '길 연결', '답압' 시트와 같은 값) =====
+// 지점: n 번호, lat/lon 좌표, alt 고도m, sl 경사도, w 폭cm, c 답압mm, j 교차점, st 계단, mat 코코넛매트, note 안내
+const POINTS = [
+{"n":1,"lat":37.86698,"lon":127.74687,"alt":47,"sl":4,"w":120,"r":"산림대 뒤쪽 쪽길","c":[36,39,32,35,33,33,31,32,30,37],"note":"고도 값은 다시 확인이 필요합니다."},
+{"n":2,"lat":37.86808,"lon":127.7461,"alt":67,"sl":22.9,"w":60,"r":"한울관 뒤 → 동쪽 끝점","c":[38,37,36,36,34,20,39,39,21,32],"note":"고도 값은 다시 확인이 필요합니다."},
+{"n":3,"lat":37.86801,"lon":127.74622,"alt":77,"sl":3.05,"w":70,"r":"한울관 뒤 → 동쪽 끝점","c":[38,38,36,36,34,32,35,37,28,28],"note":"고도 값은 다시 확인이 필요합니다."},
+{"n":4,"lat":37.86792,"lon":127.7468,"alt":97,"sl":null,"w":null,"r":"한울관 뒤 → 동쪽 끝점"},
+{"n":5,"lat":37.8679,"lon":127.74685,"alt":100,"sl":null,"w":null,"r":"한울관 뒤 → 동쪽 끝점","st":1},
+{"n":6,"lat":37.8678,"lon":127.74693,"alt":107,"sl":null,"w":null,"r":"한울관 뒤 → 동쪽 끝점","st":1},
+{"n":7,"lat":37.86769,"lon":127.7469,"alt":112,"sl":13.3,"w":100,"r":"한울관 뒤 → 동쪽 끝점","c":[10,6,18,20,24,26,26,27,22,26,18]},
+{"n":8,"lat":37.8677,"lon":127.74702,"alt":118,"sl":null,"w":null,"r":"한울관 뒤 → 동쪽 끝점","st":1},
+{"n":9,"lat":37.86776,"lon":127.74718,"alt":123,"sl":null,"w":null,"r":"한울관 뒤 → 동쪽 끝점","st":1},
+{"n":10,"lat":37.86768,"lon":127.74727,"alt":124,"sl":1.75,"w":130,"r":"한울관 뒤 → 동쪽 끝점","c":[24,26,24,23,24,26,24,24,24,25],"j":1},
+{"n":11,"lat":37.86786,"lon":127.74733,"alt":126,"sl":1.35,"w":130,"r":"한울관 뒤 → 동쪽 끝점","mat":1,"note":"측정 구간의 끝점입니다."},
+{"n":12,"lat":37.86758,"lon":127.74699,"alt":125,"sl":0.9,"w":null,"r":"동쪽 → 북쪽 숲길 → 서쪽 저지대","mat":1},
+{"n":14,"lat":37.86787,"lon":127.74638,"alt":116,"sl":14.45,"w":null,"r":"동쪽 → 북쪽 숲길 → 서쪽 저지대"},
+{"n":15,"lat":37.86797,"lon":127.74615,"alt":112,"sl":16.2,"w":90,"r":"동쪽 → 북쪽 숲길 → 서쪽 저지대","j":1},
+{"n":16,"lat":37.86774,"lon":127.74617,"alt":113,"sl":2.2,"w":70,"r":"동쪽 → 북쪽 숲길 → 서쪽 저지대","c":[12,30,30,30,30,28,22,18,32,30]},
+{"n":17,"lat":37.86762,"lon":127.7458,"alt":120,"sl":7.2,"w":35,"r":"동쪽 → 북쪽 숲길 → 서쪽 저지대"},
+{"n":19,"lat":37.86769,"lon":127.74537,"alt":122,"sl":4.4,"w":90,"r":"동쪽 → 북쪽 숲길 → 서쪽 저지대","c":[18,26,29,28,29,22,24,26,26,26]},
+{"n":20,"lat":37.86783,"lon":127.74478,"alt":117,"sl":16.6,"w":65,"r":"동쪽 → 북쪽 숲길 → 서쪽 저지대"},
+{"n":21,"lat":37.86774,"lon":127.74424,"alt":107,"sl":2.6,"w":65,"r":"동쪽 → 북쪽 숲길 → 서쪽 저지대","c":[19,25,25,26,28,29,30,27,26,25]},
+{"n":22,"lat":37.86747,"lon":127.7446,"alt":107,"sl":4.1,"w":60,"r":"동쪽 → 북쪽 숲길 → 서쪽 저지대","j":1},
+{"n":23,"lat":37.86717,"lon":127.74489,"alt":117,"sl":10,"w":30,"r":"저지대 → 능선 오르막","c":[13,25,30,23,26,27,24,29,15,30]},
+{"n":24,"lat":37.86691,"lon":127.74503,"alt":125,"sl":10,"w":50,"r":"저지대 → 능선 오르막","j":1,"note":"세 갈래 중 한 길은 측정하지 않아 지도에 없습니다."},
+{"n":25,"lat":37.86676,"lon":127.74515,"alt":132,"sl":1.5,"w":110,"r":"저지대 → 능선 오르막","j":1,"mat":1},
+{"n":26,"lat":37.86686,"lon":127.74538,"alt":134,"sl":3.6,"w":145,"r":"능선길(동서 주 탐방로)","mat":1},
+{"n":27,"lat":37.86704,"lon":127.7459,"alt":140,"sl":0.25,"w":160,"r":"능선길(동서 주 탐방로)","mat":1},
+{"n":28,"lat":37.86731,"lon":127.7465,"alt":139,"sl":3.35,"w":160,"r":"능선길(동서 주 탐방로)","j":1},
+{"n":29,"lat":37.86755,"lon":127.74667,"alt":140,"sl":6.2,"w":160,"r":"동쪽 → 북쪽 숲길 → 서쪽 저지대","j":1,"mat":1,"note":"종합운동장 표지판이 있습니다."},
+{"n":30,"lat":37.8675,"lon":127.7455,"alt":132,"sl":8,"w":160,"r":"동쪽 → 북쪽 숲길 → 서쪽 저지대","c":[28,27,25,25,24,25,24,25,26,27],"j":1},
+{"n":31,"lat":37.86712,"lon":127.74554,"alt":133,"sl":6.5,"w":30,"r":"숲길-능선 연결로"},
+{"n":32,"lat":37.86695,"lon":127.74541,"alt":137,"sl":5.6,"w":160,"r":"능선길(동서 주 탐방로)","j":1,"mat":1},
+{"n":33,"lat":37.86739,"lon":127.74413,"alt":120,"sl":15,"w":35,"r":"난지원 북쪽 길"},
+{"n":34,"lat":37.86735,"lon":127.74387,"alt":124,"sl":10.4,"w":100,"r":"난지원 북쪽 길","c":[25,25,26,27,27,29,30,27,28,27],"j":1},
+{"n":35,"lat":37.86765,"lon":127.74333,"alt":120,"sl":5.4,"w":110,"r":"난지원 북쪽 길"},
+{"n":36,"lat":37.86769,"lon":127.74272,"alt":118,"sl":4.75,"w":95,"r":"난지원 북쪽 길","c":[20,21,22,22,18,24,21,25,26,20]},
+{"n":37,"lat":37.86761,"lon":127.74231,"alt":111,"sl":3.3,"w":120,"r":"난지원 북쪽 길","st":1},
+{"n":38,"lat":37.86754,"lon":127.74225,"alt":108,"sl":9.1,"w":120,"r":"난지원 북쪽 길","st":1},
+{"n":39,"lat":37.86703,"lon":127.74419,"alt":132,"sl":6.05,"w":100,"r":"난지원 길-능선 연결로"},
+{"n":40,"lat":37.86689,"lon":127.74429,"alt":133,"sl":0.75,"w":100,"r":"난지원 길-능선 연결로","mat":1},
+{"n":41,"lat":37.86673,"lon":127.74443,"alt":134,"sl":1.4,"w":160,"r":"능선길(동서 주 탐방로)","j":1,"mat":1,"note":"갈림길 표지판이 있습니다."},
+{"n":42,"lat":37.86655,"lon":127.74362,"alt":132,"sl":0.15,"w":160,"r":"능선길(동서 주 탐방로)","j":1,"st":1,"mat":1},
+{"n":43,"lat":37.86619,"lon":127.74364,"alt":119,"sl":0.2,"w":140,"r":"BTL주차장 방면 계단","st":1},
+{"n":44,"lat":37.86642,"lon":127.743,"alt":133,"sl":1.45,"w":140,"r":"능선길(동서 주 탐방로)","mat":1},
+{"n":45,"lat":37.86641,"lon":127.74266,"alt":124,"sl":0.5,"w":130,"r":"능선길(동서 주 탐방로)","st":1,"mat":1},
+{"n":46,"lat":37.86625,"lon":127.74249,"alt":120,"sl":8.7,"w":110,"r":"능선길(동서 주 탐방로)","st":1}
+];
+// 길: [시작, 끝, 종류, 직선거리m, 이름]
+const PATHS = [
+[2,3,"일반 길",13,"한울관 뒤 → 동쪽 끝점"],
+[3,4,"일반 길",52,"한울관 뒤 → 동쪽 끝점"],
+[4,5,"일반 길",5,"한울관 뒤 → 동쪽 끝점"],
+[5,6,"계단 구간",13,"한울관 뒤 → 동쪽 끝점"],
+[6,7,"일반 길",12,"한울관 뒤 → 동쪽 끝점"],
+[7,8,"일반 길",11,"한울관 뒤 → 동쪽 끝점"],
+[8,9,"계단 구간",16,"한울관 뒤 → 동쪽 끝점"],
+[9,10,"일반 길",12,"한울관 뒤 → 동쪽 끝점"],
+[10,11,"일부 코코넛매트",21,"한울관 뒤 → 동쪽 끝점"],
+[10,12,"일부 코코넛매트",27,"동쪽 → 북쪽 숲길 → 서쪽 저지대"],
+[12,29,"코코넛매트",28,"동쪽 → 북쪽 숲길 → 서쪽 저지대"],
+[29,14,"일부 코코넛매트",44,"동쪽 → 북쪽 숲길 → 서쪽 저지대"],
+[14,15,"일반 길",23,"동쪽 → 북쪽 숲길 → 서쪽 저지대"],
+[15,16,"일반 길",26,"동쪽 → 북쪽 숲길 → 서쪽 저지대"],
+[16,17,"일반 길",35,"동쪽 → 북쪽 숲길 → 서쪽 저지대"],
+[17,30,"일반 길",30,"동쪽 → 북쪽 숲길 → 서쪽 저지대"],
+[30,19,"일반 길",24,"동쪽 → 북쪽 숲길 → 서쪽 저지대"],
+[19,20,"일반 길",54,"동쪽 → 북쪽 숲길 → 서쪽 저지대"],
+[20,21,"일반 길",48,"동쪽 → 북쪽 숲길 → 서쪽 저지대"],
+[21,22,"일반 길",44,"동쪽 → 북쪽 숲길 → 서쪽 저지대"],
+[22,23,"일반 길",42,"저지대 → 능선 오르막"],
+[23,24,"일반 길",31,"저지대 → 능선 오르막"],
+[24,25,"일부 코코넛매트",20,"저지대 → 능선 오르막"],
+[29,28,"일부 코코넛매트",31,"능선길(동서 주 탐방로)"],
+[28,27,"일부 코코넛매트",61,"능선길(동서 주 탐방로)"],
+[27,32,"코코넛매트",44,"능선길(동서 주 탐방로)"],
+[32,26,"코코넛매트",10,"능선길(동서 주 탐방로)"],
+[26,25,"코코넛매트",23,"능선길(동서 주 탐방로)"],
+[25,41,"코코넛매트",63,"능선길(동서 주 탐방로)"],
+[41,42,"코코넛매트",74,"능선길(동서 주 탐방로)"],
+[42,44,"코코넛매트",56,"능선길(동서 주 탐방로)"],
+[44,45,"코코넛매트",30,"능선길(동서 주 탐방로)"],
+[45,46,"계단 구간",23,"능선길(동서 주 탐방로)"],
+[30,31,"일반 길",42,"숲길-능선 연결로"],
+[31,32,"일부 코코넛매트",22,"숲길-능선 연결로"],
+[22,33,"일반 길",42,"난지원 북쪽 길"],
+[33,34,"일반 길",23,"난지원 북쪽 길"],
+[34,35,"일반 길",58,"난지원 북쪽 길"],
+[35,36,"일반 길",54,"난지원 북쪽 길"],
+[36,37,"일반 길",37,"난지원 북쪽 길"],
+[37,38,"계단 구간",9,"난지원 북쪽 길"],
+[34,39,"일반 길",45,"난지원 길-능선 연결로"],
+[39,40,"일부 코코넛매트",18,"난지원 길-능선 연결로"],
+[40,41,"코코넛매트",22,"난지원 길-능선 연결로"],
+[42,43,"계단 구간",40,"BTL주차장 방면 계단"],
+[28,1,"일반 길",49,"산림대 뒤쪽 쪽길"],
+[3,15,"일반 길",8,"한울관 뒤 연결 구간"]
+];
+
+const $=i=>document.getElementById(i),P=Object.fromEntries(POINTS.map(p=>[p.n,p]));
+const map=L.map('map',{zoomControl:false,zoomSnap:.25,maxZoom:21,minZoom:15});
+map.attributionControl.setPrefix('');
+if(VWORLD_KEY)L.tileLayer(`https://api.vworld.kr/req/wmts/1.0.0/${VWORLD_KEY}/Satellite/{z}/{y}/{x}.jpeg`,{maxZoom:21,maxNativeZoom:18,attribution:'위성영상 © 국토교통부 브이월드'}).addTo(map);
+else L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}',{maxZoom:21,maxNativeZoom:18,attribution:'위성영상 © Esri, Maxar, Earthstar Geographics'}).addTo(map);
+const bounds=L.latLngBounds(POINTS.map(p=>[p.lat,p.lon]));
+const all=()=>map.fitBounds(bounds,{paddingTopLeft:[innerWidth<800?16:220,90],paddingBottomRight:[16,innerWidth<800?190:40]});
+all();
+
+const avg=a=>a.reduce((s,v)=>s+v,0)/a.length,kg=x=>100*x/(.7952*(40-x)**2),f1=x=>x.toFixed(1);
+const means=POINTS.filter(p=>p.c).map(p=>avg(p.c)),lo=Math.min(...means),hi=Math.max(...means);
+const shade=(v,a=lo,b=hi)=>{const t=Math.max(0,Math.min(1,(v-a)/(b-a))),A=[217,239,255],B=[10,71,168];return`rgb(${A.map((x,i)=>Math.round(x+(B[i]-x)*t))})`};
+const links={};PATHS.forEach(([a,b])=>{(links[a]??=[]).push(b);(links[b]??=[]).push(a)});
+
+let hl,mk={},cur;
+const clear=()=>{if(hl){hl.remove();hl=null}if(cur)mk[cur]?.getElement()?.classList.remove('sel');cur=null};
+const open=h=>{$('body').innerHTML=h;$('sheet').classList.add('on');$('sheet').scrollTop=0;$('body').querySelectorAll('[data-n]').forEach(b=>b.onclick=()=>point(+b.dataset.n))};
+const close=()=>{clear();$('sheet').classList.remove('on')};
+$('x').onclick=close;addEventListener('keydown',e=>e.key==='Escape'&&close());map.on('click',close);
+const focus=(ll,z)=>{const t=map.project(ll,z);if(innerWidth<800)t.y+=innerHeight*.24;map.setView(map.unproject(t,z),z)};
+const cell=(k,v,u)=>`<div><dt>${k}</dt>${v==null?'<dd class="no">기록 없음</dd>':`<dd>${v}<small>${u}</small></dd>`}</div>`;
+
+function point(n){
+  const p=P[n];clear();cur=n;mk[n].getElement()?.classList.add('sel');focus([p.lat,p.lon],Math.max(map.getZoom(),19));
+  const t=[p.j&&'<span class="j">세 갈래 교차점</span>',p.st&&'<span class="s">계단 구간</span>',p.mat&&'<span class="m">코코넛매트</span>'].filter(Boolean).join('');
+  let h=`<h2>${n}번 지점</h2><p class="muted">${p.r}</p>${t?`<div class="tags">${t}</div>`:''}<dl>${cell('경사',p.sl,'도')}${cell('탐방로 폭',p.w,'cm')}${cell('고도',p.alt,'m')}</dl>`;
+  if(p.note)h+=`<p class="warn">${p.note}</p>`;
+  if(p.c){const m=avg(p.c);h+=`<h3>토양 답압</h3><div class="big"><span>평균 <b>${f1(m)}</b> mm</span><span class="muted">지지력 강도 약 ${f1(kg(m))} kg/cm²</span></div><p class="muted">밟혀서 단단해진 정도입니다. 숫자가 클수록 단단합니다.</p><div style="height:14px"></div><div class="bars">${p.c.map(v=>`<div style="height:${v/40*100}%;background:${shade(v,10,39)};box-shadow:inset 0 0 0 1px #0a47a855"><span>${v}</span></div>`).join('')}</div><div class="ends"><span>길 가장자리</span><span>길 폭을 가로질러 ${p.c.length}곳 측정</span><span>길 가장자리</span></div>`}
+  h+=`<h3>이어진 지점</h3><div class="go">${links[n].sort((a,b)=>a-b).map(k=>`<button data-n="${k}">${k}번</button>`).join('')}</div><p class="muted" style="margin-top:14px">위도 ${p.lat.toFixed(5)}, 경도 ${p.lon.toFixed(5)}</p>`;
+  open(h);
+}
+function path(s,line){
+  const[a,b,k,d,r]=s;clear();hl=L.polyline(line,{color:'#2f7bff',weight:15,opacity:.65,interactive:false}).addTo(map);hl.bringToBack();
+  open(`<h2>${a}번 ↔ ${b}번 길</h2><p class="muted">${r}</p><div class="tags"><span class="${k.includes('매트')?'m':k==='계단 구간'?'s':''}">${k}</span></div><dl style="grid-template-columns:1fr 1fr">${cell('직선거리',d,'m')}${cell('탐방로 폭',P[a].w&&P[b].w?(P[a].w===P[b].w?P[a].w:Math.min(P[a].w,P[b].w)+'~'+Math.max(P[a].w,P[b].w)):null,'cm')}</dl><h3>양 끝 지점</h3><div class="go"><button data-n="${a}">${a}번</button><button data-n="${b}">${b}번</button></div>`);
+}
+const layers=PATHS.map(s=>{
+  const l=[[P[s[0]].lat,P[s[0]].lon],[P[s[1]].lat,P[s[1]].lon]],o={interactive:false,lineCap:'butt'};
+  L.polyline(l,{...o,color:'#0b1a10',weight:9,opacity:.75,lineCap:'round'}).addTo(map);
+  if(s[2]==='계단 구간'){L.polyline(l,{...o,color:'#4a0d08',weight:6}).addTo(map);L.polyline(l,{...o,color:'#ff6a5a',weight:6,dashArray:'4 2'}).addTo(map)}
+  else{L.polyline(l,{...o,color:s[2]==='코코넛매트'?'#ffb84d':'#fff',weight:5}).addTo(map);if(s[2]==='일부 코코넛매트')L.polyline(l,{...o,color:'#ffb84d',weight:5,dashArray:'8 6'}).addTo(map)}
+  return[s,l]});
+layers.forEach(([s,l])=>L.polyline(l,{opacity:0,weight:26}).addTo(map).on('click',e=>{L.DomEvent.stop(e);path(s,l)}));
+POINTS.forEach(p=>{
+  mk[p.n]=L.marker([p.lat,p.lon],{title:p.n+'번 지점',alt:p.n+'번 지점',zIndexOffset:p.j?300:p.c?200:0,icon:L.divIcon({className:'pt'+(p.j?' j':'')+(p.c?' c':''),iconSize:[32,32],html:`<i${p.c?` style="background:${shade(avg(p.c))}"`:''}></i><b>${p.n}</b>`})}).addTo(map).on('click',()=>point(p.n))});
+const zoomed=()=>$('map').classList.toggle('z',map.getZoom()>=17.75);map.on('zoomend',zoomed);zoomed();
+
+$('bAll').onclick=()=>{close();all()};
+let me,tm;const say=t=>{$('msg').textContent=t;clearTimeout(tm);if(t)tm=setTimeout(()=>$('msg').textContent='',4000)};
+$('bMe').onclick=()=>{if(!navigator.geolocation)return say('이 브라우저에서는 위치를 확인할 수 없어요.');say('위치를 찾는 중입니다.');
+  navigator.geolocation.getCurrentPosition(g=>{const q=[g.coords.latitude,g.coords.longitude];me?.remove();me=L.layerGroup([L.circle(q,{radius:g.coords.accuracy,color:'#2f7bff',weight:1,fillOpacity:.15,interactive:false}),L.marker(q,{icon:L.divIcon({className:'me',iconSize:[20,20]}),interactive:false})]).addTo(map);
+    if(bounds.pad(1).contains(q)){say('');map.setView(q,19)}else say('현재 위치가 측정 구역에서 멀리 있어요.')},()=>say('위치 권한을 허용하면 현재 위치를 볼 수 있어요.'),{enableHighAccuracy:true,timeout:12000})};
+$('bInfo').onclick=()=>{clear();const web=/^https?:/.test(location.protocol),u=location.href.split('#')[0];
+  open(`<h2>이 지도에 대하여</h2><p>강원대학교 춘천캠퍼스 산길 ${POINTS.length}개 지점을 직접 걸으며 측정한 자료입니다. 약 50m마다 위치, 고도, 경사, 폭을, 약 100m마다 토양 답압을 함께 기록했습니다.</p><p class="muted">길은 측정 지점을 직선으로 이은 것이라 실제 길 모양과 다를 수 있습니다. 숲에서는 GPS 위치와 고도에도 오차가 있습니다.</p><p class="muted">지지력 강도는 답압 평균(X, mm)을 환산식 100X ÷ (0.7952 × (40 − X)²)에 넣어 계산했습니다.</p><h3>QR코드</h3>${web?'<img id="qr" alt="이 웹사이트로 연결되는 QR코드"><a class="btn" id="dl" download="숲길지도_QR.png" style="display:inline-flex;align-items:center;text-decoration:none;color:inherit">QR코드 이미지 저장</a>':'<p>웹사이트를 인터넷에 올리면 이 자리에 QR코드가 나타납니다.</p>'}<h3>만든 팀</h3><p>청산유신(靑山維新)</p>`);
+  if(web){const q=qrcode(0,'M');q.addData(u);q.make();const n=q.getModuleCount(),s=16,c=document.createElement('canvas');c.width=c.height=(n+8)*s;const g=c.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,c.width,c.width);g.fillStyle='#000';for(let y=0;y<n;y++)for(let x=0;x<n;x++)if(q.isDark(y,x))g.fillRect((x+4)*s,(y+4)*s,s,s);$('qr').src=$('dl').href=c.toDataURL()}};
+}
+</script>
+</body>
+</html>
