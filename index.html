@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>강원대 숲길 지도</title>
-<meta name="description" content="강원대학교 춘천캠퍼스 산길 44개 지점의 경사, 폭, 토양 답압을 위성지도에서 확인하세요.">
+<meta name="description" content="강원대학교 춘천캠퍼스 산길 43개 지점의 경사, 폭, 토양 답압을 위성지도에서 확인하세요.">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.css">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
 <style>
@@ -78,14 +78,14 @@ dt{font-size:14px;color:var(--sub)}dd{margin:0;font-size:21px;font-weight:700;fo
 {
 // ===== 설정 =====
 // 브이월드 인증키를 받으면 따옴표 안에 넣으세요. 비워 두면 Esri 위성사진을 씁니다.
-const VWORLD_KEY = '293CB78D-553A-4D04-AD6A-BF6BC80B3175';
+const VWORLD_KEY = '';
 
 // ===== 측정 자료 (엑셀 '측정지점', '길 연결', '답압' 시트와 같은 값) =====
 // 지점: n 번호, lat/lon 좌표, alt 고도m, sl 경사도, w 폭cm, c 답압mm, j 교차점, st 계단, mat 코코넛매트, note 안내
 const POINTS = [
-{"n":1,"lat":37.86698,"lon":127.74687,"alt":47,"sl":4,"w":120,"r":"산림대 뒤쪽 쪽길","c":[36,39,32,35,33,33,31,32,30,37],"note":"고도 값은 다시 확인이 필요합니다."},
-{"n":2,"lat":37.86808,"lon":127.7461,"alt":67,"sl":22.9,"w":60,"r":"한울관 뒤 → 동쪽 끝점","c":[38,37,36,36,34,20,39,39,21,32],"note":"고도 값은 다시 확인이 필요합니다."},
-{"n":3,"lat":37.86801,"lon":127.74622,"alt":77,"sl":3.05,"w":70,"r":"한울관 뒤 → 동쪽 끝점","c":[38,38,36,36,34,32,35,37,28,28],"note":"고도 값은 다시 확인이 필요합니다."},
+{"n":1,"lat":37.86698,"lon":127.74687,"alt":47,"sl":4,"w":120,"r":"산림대 뒤쪽 쪽길","c":[36,39,32,35,33,33,31,32,30,37]},
+{"n":2,"lat":37.86808,"lon":127.7461,"alt":67,"sl":22.9,"w":60,"r":"한울관 뒤 → 동쪽 끝점","c":[38,37,36,36,34,20,39,39,21,32]},
+{"n":3,"lat":37.86801,"lon":127.74622,"alt":77,"sl":3.05,"w":70,"r":"한울관 뒤 → 동쪽 끝점","c":[38,38,36,36,34,32,35,37,28,28]},
 {"n":4,"lat":37.86792,"lon":127.7468,"alt":97,"sl":null,"w":null,"r":"한울관 뒤 → 동쪽 끝점"},
 {"n":5,"lat":37.8679,"lon":127.74685,"alt":100,"sl":null,"w":null,"r":"한울관 뒤 → 동쪽 끝점","st":1},
 {"n":6,"lat":37.8678,"lon":127.74693,"alt":107,"sl":null,"w":null,"r":"한울관 뒤 → 동쪽 끝점","st":1},
@@ -104,7 +104,6 @@ const POINTS = [
 {"n":21,"lat":37.86774,"lon":127.74424,"alt":107,"sl":2.6,"w":65,"r":"동쪽 → 북쪽 숲길 → 서쪽 저지대","c":[19,25,25,26,28,29,30,27,26,25]},
 {"n":22,"lat":37.86747,"lon":127.7446,"alt":107,"sl":4.1,"w":60,"r":"동쪽 → 북쪽 숲길 → 서쪽 저지대","j":1},
 {"n":23,"lat":37.86717,"lon":127.74489,"alt":117,"sl":10,"w":30,"r":"저지대 → 능선 오르막","c":[13,25,30,23,26,27,24,29,15,30]},
-{"n":24,"lat":37.86691,"lon":127.74503,"alt":125,"sl":10,"w":50,"r":"저지대 → 능선 오르막","j":1,"note":"세 갈래 중 한 길은 측정하지 않아 지도에 없습니다."},
 {"n":25,"lat":37.86676,"lon":127.74515,"alt":132,"sl":1.5,"w":110,"r":"저지대 → 능선 오르막","j":1,"mat":1},
 {"n":26,"lat":37.86686,"lon":127.74538,"alt":134,"sl":3.6,"w":145,"r":"능선길(동서 주 탐방로)","mat":1},
 {"n":27,"lat":37.86704,"lon":127.7459,"alt":140,"sl":0.25,"w":160,"r":"능선길(동서 주 탐방로)","mat":1},
@@ -151,8 +150,7 @@ const PATHS = [
 [20,21,"일반 길",48,"동쪽 → 북쪽 숲길 → 서쪽 저지대"],
 [21,22,"일반 길",44,"동쪽 → 북쪽 숲길 → 서쪽 저지대"],
 [22,23,"일반 길",42,"저지대 → 능선 오르막"],
-[23,24,"일반 길",31,"저지대 → 능선 오르막"],
-[24,25,"일부 코코넛매트",20,"저지대 → 능선 오르막"],
+[23,25,"일부 코코넛매트",51,"저지대 → 능선 오르막"],
 [29,28,"일부 코코넛매트",31,"능선길(동서 주 탐방로)"],
 [28,27,"일부 코코넛매트",61,"능선길(동서 주 탐방로)"],
 [27,32,"코코넛매트",44,"능선길(동서 주 탐방로)"],
@@ -182,8 +180,12 @@ const PATHS = [
 const $=i=>document.getElementById(i),P=Object.fromEntries(POINTS.map(p=>[p.n,p]));
 const map=L.map('map',{zoomControl:false,zoomSnap:.25,maxZoom:21,minZoom:15});
 map.attributionControl.setPrefix('');
-if(VWORLD_KEY)L.tileLayer(`https://api.vworld.kr/req/wmts/1.0.0/${VWORLD_KEY}/Satellite/{z}/{y}/{x}.jpeg`,{maxZoom:21,maxNativeZoom:18,attribution:'위성영상 © 국토교통부 브이월드'}).addTo(map);
-else L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}',{maxZoom:21,maxNativeZoom:18,attribution:'위성영상 © Esri, Maxar, Earthstar Geographics'}).addTo(map);
+const esri=()=>L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}',{maxZoom:21,maxNativeZoom:18,attribution:'위성영상 © Esri, Maxar, Earthstar Geographics'}).addTo(map);
+if(VWORLD_KEY){
+  // 브이월드 사진을 한 장도 못 받으면 Esri 사진으로 바꿉니다.
+  let ok=0,bad=0;const v=L.tileLayer(`https://api.vworld.kr/req/wmts/1.0.0/${VWORLD_KEY}/Satellite/{z}/{y}/{x}.jpeg`,{maxZoom:21,maxNativeZoom:18,attribution:'위성영상 © 국토교통부 브이월드'}).addTo(map);
+  v.on('tileload',()=>ok++).on('tileerror',()=>{if(!ok&&++bad===3){v.remove();esri()}});
+}else esri();
 const bounds=L.latLngBounds(POINTS.map(p=>[p.lat,p.lon]));
 const all=()=>map.fitBounds(bounds,{paddingTopLeft:[innerWidth<800?16:220,90],paddingBottomRight:[16,innerWidth<800?190:40]});
 all();
